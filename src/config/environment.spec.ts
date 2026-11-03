@@ -12,10 +12,6 @@ const REQUIRED = {
   NODE_ENV: 'production',
   DATABASE_URL: 'psql://postgres:postgres@localhost:5432/test',
   AMQP_URL: 'amqp://localhost:5672',
-  ADMIN_EMAIL: 'admin@safe',
-  ADMIN_PASSWORD: 'password',
-  ADMIN_COOKIE_SECRET: 'cookie-secret',
-  ADMIN_SESSION_SECRET: 'session-secret',
   ADMIN_WEBHOOK_AUTH: 'webhook-token',
 };
 

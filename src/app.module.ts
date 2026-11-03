@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 
 import { AboutModule } from './modules/about/about.module';
-import { AdminJsModule } from './modules/admin/adminjs';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DatabaseModule } from './datasources/db/database.module';
 import { EventsModule } from './modules/events/events.module';
@@ -24,7 +23,6 @@ import {
 @Module({
   imports: [
     AboutModule,
-    AdminJsModule,
     ConfigModule.forRoot(configModuleOptions),
     DatabaseModule,
     EventsModule,

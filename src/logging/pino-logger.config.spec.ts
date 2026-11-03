@@ -187,10 +187,7 @@ describe('pinoHttp request logging', () => {
       ['/health/', true],
       ['/health/liveness', true],
       ['/health?verbose=1', true],
-      ['/admin', true],
-      ['/admin/resources/Webhook', true],
       ['/healthz', false],
-      ['/administrators', false],
       ['/v1/events', false],
       [undefined, false],
     ])('%s -> %s', (url, expected) => {
@@ -201,9 +198,7 @@ describe('pinoHttp request logging', () => {
 
     it.each([
       ['/v1/health', true],
-      ['/v1/admin/login', true],
       ['/health', false],
-      ['/admin', false],
       ['/v1/events', false],
     ])('%s -> %s with URL_BASE_PATH=/v1', (url, expected) => {
       expect(createIgnoredRequestMatcher('/v1')(url)).toBe(expected);

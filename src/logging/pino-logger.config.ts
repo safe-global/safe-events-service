@@ -1,7 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { Params } from 'nestjs-pino';
 import { Environment, LogLevel } from '../config/environment';
-import { getAdminBasePath } from '../modules/admin/admin.constants';
 
 /* eslint-disable */
 const { version: packageVersion } = require('../../package.json');
@@ -9,17 +8,16 @@ const { version: packageVersion } = require('../../package.json');
 
 /**
  * Requests we don't want a `httpRequest`/`httpResponse` log line for:
- * health probes (one every few seconds) and the AdminJS panel, which pulls
- * dozens of static assets per page load.
+ * health probes (one every few seconds).
  */
 export function createIgnoredRequestMatcher(
   urlBasePath: string,
 ): (url: string | undefined) => boolean {
-  const roots = [urlBasePath + '/health', getAdminBasePath(urlBasePath)];
+  const healthPath = urlBasePath + '/health';
   return (url) => {
     if (!url) return false;
     const path = url.split('?')[0];
-    return roots.some((root) => path === root || path.startsWith(root + '/'));
+    return path === healthPath || path.startsWith(healthPath + '/');
   };
 }
 

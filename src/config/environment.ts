@@ -117,23 +117,7 @@ export class EnvironmentVariables {
   @Min(0)
   AMQP_SHUTDOWN_TIMEOUT: number = 15_000;
 
-  // Admin panel and webhook management API
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_EMAIL!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_PASSWORD!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_COOKIE_SECRET!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_SESSION_SECRET!: string;
-
+  // Webhook management API
   @IsString()
   @IsNotEmpty()
   ADMIN_WEBHOOK_AUTH!: string;

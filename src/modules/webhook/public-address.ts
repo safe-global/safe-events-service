@@ -126,7 +126,7 @@ export const lookupPublicAddresses: LookupFunction = (
 
 /**
  * The address is checked on every connect, after DNS resolution, so it also
- * covers webhooks saved from the admin panel, which skips the URL check, and
+ * covers webhooks that did not go through the URL check of the API, and
  * hostnames whose records change after the webhook is saved. IP literal hosts
  * never go through the lookup, so they are checked here.
  */

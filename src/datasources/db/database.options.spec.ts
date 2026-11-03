@@ -47,7 +47,6 @@ describe('buildSslOptions', () => {
   });
 
   it('reads the SSL settings from ConfigService', () => {
-    // The app and the AdminJS session pool build the options from config
     const values: Partial<EnvironmentVariables> = {
       DATABASE_SSL_ENABLED: true,
       DATABASE_CA_PATH: caPath,
