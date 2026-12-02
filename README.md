@@ -39,237 +39,35 @@ If you want to integrate with the events service, you need to:
 
 ## Events supported
 
-Some parameters are common to every event:
+The webhook body is the event read from RabbitMQ, published by the Transaction Service or the
+Queue Service, sent unchanged. The event types, their payloads and the delivery rules are
+documented in the
+[Transaction Service events docs](https://github.com/safe-global/safe-transaction-service/blob/main/docs/events.md#events-supported).
 
-- `address`: Safe address.
-- `type`: Event type.
-- `chainId`: Chain id.
+Every webhook can be limited to some chains (`chains`) and some Safes (`addresses`, checksummed).
+Empty means every chain or every Safe:
 
-Most events also include a `timestamp` (Unix epoch integer, in seconds). Its meaning depends
-on the event (on-chain block time for on-chain events, creation/modification time for off-chain
-ones) and is documented per event below.
+- A webhook limited to some chains does not get the delegate events valid for every chain, which
+  have chain id `0`.
+- A webhook limited to some Safes does not get the events without `address`: `REORG_DETECTED`,
+  and the delegate events with `address` `null` (valid for every Safe of the delegator).
 
-### Multisig Confirmation
+Each event type is sent only when its group is enabled. In the `/webhooks` API, `events` lists
+the groups to enable, and the groups not listed are disabled. In the admin panel every group is
+a flag of the webhook, enabled by default.
 
-```json
-{
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "NEW_CONFIRMATION",
-  "owner": "<Ethereum checksummed address>",
-  "safeTxHash": "<0x-prefixed-hex-string>",
-  "chainId": "<stringified-int>"
-}
-```
-
-### MultisigTransaction (executed)
-
-```json
-{
-  "address": "<Ethereum checksummed address>",
-  "type": "EXECUTED_MULTISIG_TRANSACTION",
-  "safeTxHash": "<0x-prefixed-hex-string>",
-  "to": "<Ethereum checksummed address>",
-  "data": "<0x-prefixed-hex-string>" | null,
-  "isFailed": true | false,
-  "txHash": "<0x-prefixed-hex-string>",
-  "executor": "<Ethereum checksummed address>",
-  "chainId": "<stringified-int>"
-}
-```
-
-### MultisigTransaction (proposed, not executed)
-
-```json
-{
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "PENDING_MULTISIG_TRANSACTION",
-  "safeTxHash": "<0x-prefixed-hex-string>",
-  "to": "<Ethereum checksummed address>",
-  "data": "<0x-prefixed-hex-string>" | null,
-  "chainId": "<stringified-int>"
-}
-```
-
-## Multisig transaction deleted
-
-```json
-{
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "DELETED_MULTISIG_TRANSACTION",
-  "safeTxHash": "<0x-prefixed-hex-string>",
-  "chainId": "<stringified-int>"
-}
-```
-
-### Module transaction
-
-```json
-{
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "MODULE_TRANSACTION",
-  "module": "<Ethereum checksummed address>",
-  "txHash": "<0x-prefixed-hex-string>",
-  "chainId": "<stringified-int>"
-}
-```
-
-### Incoming/Outgoing Ether
-
-```json
-{
-  "id": "i<txHash-no-0x><traceAddress>",
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "INCOMING_ETHER" | "OUTGOING_ETHER",
-  "txHash": "<0x-prefixed-hex-string>",
-  "value": "<stringified-int>",
-  "chainId": "<stringified-int>"
-}
-```
-
-- `id`: Per-transfer unique identifier. For ether transfers it is `i` + `txHash` (without the
-  `0x` prefix) + `traceAddress`. The same `id` is shared by the `INCOMING_ETHER` and
-  `OUTGOING_ETHER` events of the same on-chain transfer, so it is unique per transfer-within-tx,
-  not per event.
-
-### Incoming/Outgoing token (ERC20)
-
-```json
-{
-  "id": "e<txHash-no-0x><logIndex>",
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "INCOMING_TOKEN" | "OUTGOING_TOKEN",
-  "tokenAddress": "<Ethereum checksummed address>",
-  "txHash": "<0x-prefixed-hex-string>",
-  "value": "<stringified-int>",
-  "trusted": true | false,
-  "chainId": "<stringified-int>"
-}
-```
-
-- `id`: Per-transfer unique identifier. For token transfers it is `e` + `txHash` (without the
-  `0x` prefix) + `logIndex`. The same `id` is shared by the `INCOMING_TOKEN` and `OUTGOING_TOKEN`
-  events of the same on-chain transfer, so it is unique per transfer-within-tx, not per event.
-
-### Incoming/Outgoing tokens (ERC721)
-
-```json
-{
-  "id": "e<txHash-no-0x><logIndex>",
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "INCOMING_TOKEN" | "OUTGOING_TOKEN",
-  "tokenAddress": "<Ethereum checksummed address>",
-  "txHash": "<0x-prefixed-hex-string>",
-  "tokenId": "<stringified-int>",
-  "trusted": true | false,
-  "chainId": "<stringified-int>"
-}
-```
-
-- `id`: Per-transfer unique identifier. For token transfers it is `e` + `txHash` (without the
-  `0x` prefix) + `logIndex`. The same `id` is shared by the `INCOMING_TOKEN` and `OUTGOING_TOKEN`
-  events of the same on-chain transfer, so it is unique per transfer-within-tx, not per event.
-
-### Message created/confirmed
-
-```json
-{
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "MESSAGE_CREATED" | "MESSAGE_CONFIRMATION",
-  "messageHash": "<0x-prefixed-hex-string>",
-  "chainId": "<stringified-int>"
-}
-```
-
-### Reorg detected
-
-```json
-{
-  "type": "REORG_DETECTED",
-  "blockNumber": "<int>",
-  "chainId": "<stringified-int>"
-}
-```
-
-### Delegates add/update/delete
-
-```json
-{
-  "address": "<Ethereum checksummed address>" | null,
-  "type": "NEW_DELEGATE" | "UPDATED_DELEGATE" | "DELETED_DELEGATE",
-  "delegate": "<Ethereum checksummed address>",
-  "delegator": "<Ethereum checksummed address>",
-  "label": "<string>",
-  "expiryDateSeconds": "<int>" | null,
-  "chainId": "<stringified-int>"
-}
-```
-
-### Safe configuration updated
-
-One event per change of owners, threshold, modules, guard, module guard, fallback handler or
-master copy. The changes follow the Safe contract events: a `swapOwner` gives `REMOVED_OWNER`
-and `ADDED_OWNER`, and `addOwnerWithThreshold` or `removeOwner` give `CHANGED_THRESHOLD` only
-when the threshold value changes. The Safe creation is sent as `SAFE_CREATED`, not as this
-event.
-
-```json
-{
-  "timestamp": "<int>",
-  "address": "<Ethereum checksummed address>",
-  "type": "SAFE_CONFIG_UPDATED",
-  "txHash": "<0x-prefixed-hex-string>",
-  "change": "<string>",
-  "data": { ... },
-  "status": {
-    "owners": ["<Ethereum checksummed address>"],
-    "threshold": "<int>",
-    "nonce": "<int>",
-    "enabledModules": ["<Ethereum checksummed address>"],
-    "guard": "<Ethereum checksummed address>",
-    "moduleGuard": "<Ethereum checksummed address>",
-    "fallbackHandler": "<Ethereum checksummed address>",
-    "masterCopy": "<Ethereum checksummed address>"
-  },
-  "chainId": "<stringified-int>"
-}
-```
-
-- `timestamp`: Block time of the transaction.
-- `change` and `data`:
-
-  | `change` | `data` |
-  |---|---|
-  | `ADDED_OWNER` / `REMOVED_OWNER` | `{"owner": "<Ethereum checksummed address>"}` |
-  | `CHANGED_THRESHOLD` | `{"threshold": "<int>"}` |
-  | `ENABLED_MODULE` / `DISABLED_MODULE` | `{"module": "<Ethereum checksummed address>"}` |
-  | `CHANGED_GUARD` | `{"guard": "<Ethereum checksummed address>"}` |
-  | `CHANGED_MODULE_GUARD` | `{"moduleGuard": "<Ethereum checksummed address>"}` |
-  | `CHANGED_FALLBACK_HANDLER` | `{"fallbackHandler": "<Ethereum checksummed address>"}` |
-  | `CHANGED_MASTER_COPY` | `{"masterCopy": "<Ethereum checksummed address>"}` |
-
-- `status`: Safe configuration right after that change, not after the whole transaction. Events
-  are delivered in parallel and retried, so they can arrive out of order, and the payload has no
-  field to sort them. Do not take the `status` of the last event received as the current state of
-  the Safe; query the Transaction Service for it.
-  - Chains indexed by traces: every change of one Safe call shares the status after the call.
-    The `REMOVED_OWNER` and `ADDED_OWNER` of a `swapOwner` have the same status.
-  - Chains indexed by events: every contract event has its own status. The `REMOVED_OWNER` of a
-    `swapOwner` has one owner less, and a `removeOwner` that also changes the threshold sends
-    `REMOVED_OWNER` with the old threshold.
-  - On every chain, a MultiSend with several Safe calls gives one status per call.
-- An unset guard or module guard is the null address (`0x0000000000000000000000000000000000000000`).
-- On chains indexed by traces, a master copy change done with a `SafeMigration` delegatecall
-  (`migrateSingleton` / `migrateL2Singleton`) does not send `CHANGED_MASTER_COPY` yet.
-- The same event can be sent again if the transaction is processed again. `txHash`, `address`,
-  `change` and `data` are not unique: a MultiSend can repeat the same change in one transaction.
+| `events` value in the API | Admin flag | Event types |
+|---|---|---|
+| `SEND_CONFIRMATIONS` | `sendConfirmations` | `NEW_CONFIRMATION` |
+| `SEND_MULTISIG_TXS` | `sendMultisigTxs` | `PENDING_MULTISIG_TRANSACTION`, `EXECUTED_MULTISIG_TRANSACTION`, `DELETED_MULTISIG_TRANSACTION` |
+| `SEND_ETHER_TRANSFERS` | `sendEtherTransfers` | `INCOMING_ETHER`, `OUTGOING_ETHER` |
+| `SEND_TOKEN_TRANSFERS` | `sendTokenTransfers` | `INCOMING_TOKEN`, `OUTGOING_TOKEN` |
+| `SEND_MODULE_TXS` | `sendModuleTransactions` | `MODULE_TRANSACTION` |
+| `SEND_MESSAGES` | `sendMessages` | `MESSAGE_CREATED`, `MESSAGE_CONFIRMATION` |
+| `SEND_SAFE_CREATIONS` | `sendSafeCreations` | `SAFE_CREATED` |
+| `SEND_REORGS` | `sendReorgs` | `REORG_DETECTED` |
+| `SEND_DELEGATES` | `sendDelegates` | `NEW_DELEGATE`, `UPDATED_DELEGATE`, `DELETED_DELEGATE` |
+| `SEND_SAFE_CONFIG_UPDATES` | `sendSafeConfigUpdates` | `SAFE_CONFIG_UPDATED` |
 
 # FAQ
 
@@ -299,7 +97,7 @@ Yes, and we can configure the [chains you want to get events from](https://docs.
 
 ## What safes do we get webhooks requests for?
 
-You get webhooks for all Safes, it currently cannot be configured.
+For every Safe, unless the webhook is limited to some Safes with `addresses`. See [Events supported](#events-supported).
 
 ## Could you add more information to the webhook so we don’t have to query the transaction service?
 
@@ -311,7 +109,7 @@ Every webhook request includes a `X-Delivery-Id` header containing a UUID that i
 
 ## How do you handle confirmed/unconfirmed blocks and reorgs. When do you send an event? After waiting for confirmation or immediately? If a transaction is removed due to a chain reorg, would you still send the event before it is confirmed?
 
-We don't send notifications when a reorg happens. We send the events as soon as we detect them, no waiting for confirmations. So you should always come to the API and make sure the data is what you expect. This events feature is something built for notifying so we prevent people http polling our API, but it shouldn't be taking the events as a source of trust, only as a signal to come back to the API (that's why we don't send a lot of informations in the events).
+Events are sent as soon as the data is indexed, without waiting for confirmations. When a reorg is detected a `REORG_DETECTED` event is sent, but no event says that a previous event is not valid anymore. Take events as a signal to come back to the API, not as a source of truth. See the [delivery rules](https://github.com/safe-global/safe-transaction-service/blob/main/docs/events.md#delivery-rules).
 
 # Developer documentation
 

@@ -69,9 +69,7 @@ export class Webhook extends BaseEntity {
     return (
       chainMatches &&
       addressMatches &&
-      ((this.sendConfirmations &&
-        (message.type === 'NEW_CONFIRMATION' ||
-          message.type === 'CONFIRMATION_REQUEST')) ||
+      ((this.sendConfirmations && message.type === 'NEW_CONFIRMATION') ||
         (this.sendMultisigTxs &&
           (message.type === 'PENDING_MULTISIG_TRANSACTION' ||
             message.type === 'EXECUTED_MULTISIG_TRANSACTION' ||
