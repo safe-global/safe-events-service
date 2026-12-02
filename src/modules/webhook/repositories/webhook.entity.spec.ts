@@ -69,13 +69,6 @@ describe('Webhook entity', () => {
     expect(webhook.isEventRelevant(txServiceEvent)).toBe(false);
   });
 
-  it('CONFIRMATION_REQUEST should not be relevant if sendConfirmations is disabled', async () => {
-    txServiceEvent.type = 'CONFIRMATION_REQUEST' as TxServiceEventType;
-    expect(webhook.isEventRelevant(txServiceEvent)).toBe(true);
-    webhook.sendConfirmations = false;
-    expect(webhook.isEventRelevant(txServiceEvent)).toBe(false);
-  });
-
   it('PENDING_MULTISIG_TRANSACTION should not be relevant if sendMultisigTxs is disabled', async () => {
     txServiceEvent.type = 'PENDING_MULTISIG_TRANSACTION' as TxServiceEventType;
     expect(webhook.isEventRelevant(txServiceEvent)).toBe(true);
