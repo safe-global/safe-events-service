@@ -44,12 +44,12 @@
     "@nestjs/typeorm": "^12.0.3",
     "adminjs": "^7.8.17",
     "amqp-connection-manager": "^5.0.1",
-    "amqplib": "^2.4.3",
+    "amqplib": "^2.4.4",
     "cache-manager": "^7.2.9",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "connect-pg-simple": "^10.0.0",
-    "dd-trace": "6.27.0",
+    "dd-trace": "6.28.0",
     "express-formidable": "^1.2.0",
     "express-session": "^1.19.0",
     "nestjs-pino": "^5.3.2",
@@ -59,7 +59,7 @@
     "rxjs": "^7.8.2",
     "typeorm": "^0.3.31",
     "undici": "^8.14.1",
-    "viem": "^2.58.10"
+    "viem": "^2.58.13"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
