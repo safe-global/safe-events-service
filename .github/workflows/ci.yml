@@ -143,27 +143,42 @@ jobs:
       - run: cp .env.sample .env
       - run: pnpm run build
       - run: pnpm run ${{matrix.task}}
-      # Coverage is uploaded from pushes and PRs only: a Coveralls outage must not block a release.
+      # Coverage is uploaded from pushes and PRs only: a Coveralls outage must not block a release or a merge.
       - name: Coveralls Parallel
         if: github.event_name == 'push' || github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 5
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           flag-name: run-${{ matrix.task }}
           parallel: true
 
+  # The only required status check on main. GitHub counts a skipped required check as
+  # passed, so this job must run and fail when a job it needs does not succeed.
   tests-finish:
     permissions:
       contents: read
-    needs: tests
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs:
+      - format
+      - typecheck
+      - lint
+      - db-migrations
+      - tests
+    if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
     runs-on: ubuntu-latest
     steps:
       - name: Coveralls Finished
+        if: needs.tests.result == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           parallel-finished: true
+      - name: Check that all needed jobs succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
 
   docker-publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
