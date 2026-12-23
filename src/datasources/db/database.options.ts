@@ -1,6 +1,6 @@
 import { Webhook } from '../../modules/webhook/repositories/webhook.entity';
 import type { ConfigService } from '@nestjs/config';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
+import { PostgresDataSourceOptions } from 'typeorm/driver/postgres/PostgresDataSourceOptions';
 import { readFileSync } from 'fs';
 import type { EnvironmentVariables } from '../../config/environment';
 
@@ -40,7 +40,7 @@ export function sslOptionsFromConfig(
  * by each one: the app reads them through ConfigService, the CLI from
  * `process.env` in `ormconfig.ts`.
  */
-export const baseDataSourceOptions: PostgresConnectionOptions = {
+export const baseDataSourceOptions: PostgresDataSourceOptions = {
   type: 'postgres',
   entities: [Webhook],
   migrations: [__dirname + '/migrations/**/*{.ts,.js}'],
