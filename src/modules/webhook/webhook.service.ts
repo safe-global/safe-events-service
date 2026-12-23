@@ -51,9 +51,10 @@ export class WebhookService {
       order: { url: 'ASC' },
     });
     return webhooks.map((webhook) => {
-      const { id, description, url, isActive, chains, addresses, events } =
-        webhook.toPublicDto();
-      return { id, description, url, isActive, chains, addresses, events };
+      const listedWebhook: WebhookWithoutAuthorizationDto &
+        Partial<WebhookPublicDto> = webhook.toPublicDto();
+      delete listedWebhook.authorization;
+      return listedWebhook;
     });
   }
 
