@@ -10,7 +10,3 @@ onlyBuiltDependencies: []
 # Prevent packages from sub-dependencies using exotic specifiers
 # (git://, file://, link://) without explicit approval.
 blockExoticSubdeps: true
-overrides:
-# @nestjs/platform-express 12.2.0 pins multer 2.4.0 (GHSA-q7qp-rjg7-q26m).
-# Remove once platform-express >= 12.3.2 is installed.
-  multer: ^2.5.0
