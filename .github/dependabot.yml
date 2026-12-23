@@ -30,6 +30,10 @@ updates:
       semver-major-days: 30
       semver-minor-days: 7
       semver-patch-days: 7
+    ignore:
+      # @types/node tracks the Node runtime in .nvmrc; bump its major together with Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       nestjs:
         patterns:
@@ -87,6 +91,10 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+    ignore:
+      # The Node major follows .nvmrc; bump it together with Node.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
     groups:
       docker:
         patterns:
