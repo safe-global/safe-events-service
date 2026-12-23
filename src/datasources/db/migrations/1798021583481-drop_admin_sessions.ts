@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class DropAdminSessions1793707879267 implements MigrationInterface {
-  name = 'DropAdminSessions1793707879267';
+export class DropAdminSessions1798021583481 implements MigrationInterface {
+  name = 'DropAdminSessions1798021583481';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP TABLE IF EXISTS "admin_sessions"`);
