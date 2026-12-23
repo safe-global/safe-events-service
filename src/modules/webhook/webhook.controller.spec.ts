@@ -91,7 +91,7 @@ describe('WebhooksController', () => {
       );
     });
 
-    it('Should list the webhooks and return WebhookPublicDto[]', async () => {
+    it('Should list the webhooks', async () => {
       /** The controller returns what the service lists. */
       mockWebhookService.getWebhooks.mockResolvedValue([mockPublicDto]);
 
@@ -215,7 +215,10 @@ describe('WebhooksController', () => {
     });
 
     it('GET /webhooks — should list every webhook sorted by url', async () => {
-      /** Inactive webhooks are listed too, and the list is sorted by url. */
+      /**
+       * Inactive webhooks are listed too, the list is sorted by url and no
+       * item has the authorization.
+       */
       await request(app.getHttpServer())
         .get('/webhooks')
         .set('Authorization', `Basic ${admin_webhook_auth_key}`)
@@ -247,6 +250,9 @@ describe('WebhooksController', () => {
         ['https://example.com/hook-a', false],
         ['https://example.com/hook-b', true],
       ]);
+      for (const webhook of res.body) {
+        expect(webhook).not.toHaveProperty('authorization');
+      }
     });
 
     it('GET /webhooks/:id — should return 403', async () => {

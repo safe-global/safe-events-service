@@ -24,7 +24,7 @@ Available endpoints:
 - /health/ready -> Readiness probe. Returns `200` when the database and RabbitMQ are reachable, `503` otherwise.
 - / -> Swagger UI with the API docs. Use it to manage webhooks.
 - /webhooks -> List, create, get, update and delete webhooks. Header `Authorization: Basic $ADMIN_WEBHOOK_AUTH` must be
-  added to the request.
+  added to the request. The list does not include the `authorization` of each webhook.
 - /events/sse/{CHECKSUMMED_SAFE_ADDRESS} -> Server side events endpoint. If `SSE_AUTH_TOKEN` is defined then authentication
   will be enabled and header `Authorization: Basic $SSE_AUTH_TOKEN` must be added to the request.
 

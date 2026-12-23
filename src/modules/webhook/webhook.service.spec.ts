@@ -101,7 +101,10 @@ describe('Webhook service', () => {
       expect(webhook?.events.sort()).toEqual(requestWebhook.events.sort());
     });
     it('Should list every webhook sorted by url', async () => {
-      /** getWebhooks returns active and inactive webhooks, sorted by url. */
+      /**
+       * getWebhooks returns active and inactive webhooks, sorted by url and
+       * without their authorization.
+       */
       expect(await webhookService.getWebhooks()).toEqual([]);
       const second = await webhookService.createWebhook({
         ...requestWebhook,
@@ -119,7 +122,9 @@ describe('Webhook service', () => {
         second.id,
       ]);
       expect(webhooks[0].isActive).toBe(false);
-      expect(webhooks[1]).toEqual(second);
+      const { authorization, ...secondWithoutAuthorization } = second;
+      expect(authorization).toBe(requestWebhook.authorization);
+      expect(webhooks[1]).toStrictEqual(secondWithoutAuthorization);
     });
     it('Should raise exception during upodate if webhook does not exist', async () => {
       await expect(

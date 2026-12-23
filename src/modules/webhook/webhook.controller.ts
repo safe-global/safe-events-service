@@ -18,7 +18,11 @@ import {
   ApiResponse,
   ApiSecurity,
 } from '@nestjs/swagger';
-import { WebhookPublicDto, WebhookRequestDto } from './dtos/webhook.dto';
+import {
+  WebhookPublicDto,
+  WebhookRequestDto,
+  WebhookWithoutAuthorizationDto,
+} from './dtos/webhook.dto';
 import { WebhookService } from './webhook.service';
 import { WebhookDoesNotExist } from './exceptions/webhook.exceptions';
 import { AdminWebhookGuard } from '../../common/guards/basic-auth.guard';
@@ -44,8 +48,8 @@ export class WebhooksController {
   }
 
   @Get()
-  @ApiOkResponse({ type: WebhookPublicDto, isArray: true })
-  async getWebhooks(): Promise<WebhookPublicDto[]> {
+  @ApiOkResponse({ type: WebhookWithoutAuthorizationDto, isArray: true })
+  async getWebhooks(): Promise<WebhookWithoutAuthorizationDto[]> {
     return await this.webhookService.getWebhooks();
   }
 
