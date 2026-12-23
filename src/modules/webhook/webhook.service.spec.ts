@@ -1,4 +1,4 @@
-import { Test } from '@nestjs/testing';
+import { Test, TestingModule } from '@nestjs/testing';
 import { WebhookService } from './webhook.service';
 import { Webhook } from './repositories/webhook.entity';
 import { WebhookModule } from './webhook.module';
@@ -14,6 +14,7 @@ import {
 } from './exceptions/webhook.exceptions';
 
 describe('Webhook service', () => {
+  let moduleRef: TestingModule;
   let webhookService: WebhookService;
   let dataSource: DataSource;
   let webhookRepository: Repository<Webhook>;
@@ -35,7 +36,7 @@ describe('Webhook service', () => {
   };
 
   beforeEach(async () => {
-    const moduleRef = await Test.createTestingModule({
+    moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot(configModuleOptions),
         WebhookModule,
@@ -48,6 +49,11 @@ describe('Webhook service', () => {
     webhookRepository = dataSource.getRepository(Webhook);
     await webhookRepository.clear();
   });
+
+  afterEach(async () => {
+    await moduleRef.close();
+  });
+
   describe('Create Get Update Delete webhook', () => {
     it('Should create a webhook correclty', async () => {
       const webhook = await webhookService.createWebhook(requestWebhook);
