@@ -18,18 +18,22 @@ import {
   ApiResponse,
   ApiSecurity,
 } from '@nestjs/swagger';
-import { WebhookPublicDto, WebhookRequestDto } from './dtos/webhook.dto';
+import {
+  WebhookPublicDto,
+  WebhookRequestDto,
+  WebhookWithoutAuthorizationDto,
+} from './dtos/webhook.dto';
 import { WebhookService } from './webhook.service';
 import { WebhookDoesNotExist } from './exceptions/webhook.exceptions';
 import { AdminWebhookGuard } from '../../common/guards/basic-auth.guard';
 
 @ApiTags('webhooks')
 @ApiSecurity('apiKeyHeader')
+@UseGuards(AdminWebhookGuard)
 @Controller('webhooks')
 export class WebhooksController {
   constructor(private readonly webhookService: WebhookService) {}
 
-  @UseGuards(AdminWebhookGuard)
   @Post()
   @ApiBody({ type: WebhookRequestDto })
   @ApiResponse({
@@ -43,7 +47,12 @@ export class WebhooksController {
     return await this.webhookService.createWebhook(body);
   }
 
-  @UseGuards(AdminWebhookGuard)
+  @Get()
+  @ApiOkResponse({ type: WebhookWithoutAuthorizationDto, isArray: true })
+  async getWebhooks(): Promise<WebhookWithoutAuthorizationDto[]> {
+    return await this.webhookService.getWebhooks();
+  }
+
   @Get(':id')
   @ApiOkResponse({ type: WebhookPublicDto })
   @ApiNotFoundResponse({ description: 'Webhook not found' })
@@ -57,7 +66,6 @@ export class WebhooksController {
     return webhook;
   }
 
-  @UseGuards(AdminWebhookGuard)
   @Put(':id')
   @ApiBody({ type: WebhookRequestDto })
   @ApiResponse({
@@ -72,7 +80,6 @@ export class WebhooksController {
     return await this.webhookService.updateWebhook(publicId, body);
   }
 
-  @UseGuards(AdminWebhookGuard)
   @Delete(':id')
   @ApiResponse({
     status: 204,

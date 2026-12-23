@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
 import {
   IsUUID,
   IsString,
@@ -104,3 +104,7 @@ export class WebhookPublicDto extends WebhookRequestDto {
   @IsUUID()
   id: string;
 }
+
+export class WebhookWithoutAuthorizationDto extends OmitType(WebhookPublicDto, [
+  'authorization',
+] as const) {}

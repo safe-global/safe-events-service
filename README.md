@@ -22,7 +22,9 @@ Available endpoints:
 
 - /health/live -> Liveness probe. Always returns `200` while the process is running, it does not check any dependency.
 - /health/ready -> Readiness probe. Returns `200` when the database and RabbitMQ are reachable, `503` otherwise.
-- /admin/ -> Admin panel to edit database models.
+- / -> Swagger UI with the API docs. Use it to manage webhooks.
+- /webhooks -> List, create, get, update and delete webhooks. Header `Authorization: Basic $ADMIN_WEBHOOK_AUTH` must be
+  added to the request. The list does not include the `authorization` of each webhook.
 - /events/sse/{CHECKSUMMED_SAFE_ADDRESS} -> Server side events endpoint. If `SSE_AUTH_TOKEN` is defined then authentication
   will be enabled and header `Authorization: Basic $SSE_AUTH_TOKEN` must be added to the request.
 
@@ -53,21 +55,20 @@ Empty means every chain or every Safe:
   and the delegate events with `address` `null` (valid for every Safe of the delegator).
 
 Each event type is sent only when its group is enabled. In the `/webhooks` API, `events` lists
-the groups to enable, and the groups not listed are disabled. In the admin panel every group is
-a flag of the webhook, enabled by default.
+the groups to enable, and the groups not listed are disabled.
 
-| `events` value in the API | Admin flag | Event types |
-|---|---|---|
-| `SEND_CONFIRMATIONS` | `sendConfirmations` | `NEW_CONFIRMATION` |
-| `SEND_MULTISIG_TXS` | `sendMultisigTxs` | `PENDING_MULTISIG_TRANSACTION`, `EXECUTED_MULTISIG_TRANSACTION`, `DELETED_MULTISIG_TRANSACTION` |
-| `SEND_ETHER_TRANSFERS` | `sendEtherTransfers` | `INCOMING_ETHER`, `OUTGOING_ETHER` |
-| `SEND_TOKEN_TRANSFERS` | `sendTokenTransfers` | `INCOMING_TOKEN`, `OUTGOING_TOKEN` |
-| `SEND_MODULE_TXS` | `sendModuleTransactions` | `MODULE_TRANSACTION` |
-| `SEND_MESSAGES` | `sendMessages` | `MESSAGE_CREATED`, `MESSAGE_CONFIRMATION` |
-| `SEND_SAFE_CREATIONS` | `sendSafeCreations` | `SAFE_CREATED` |
-| `SEND_REORGS` | `sendReorgs` | `REORG_DETECTED` |
-| `SEND_DELEGATES` | `sendDelegates` | `NEW_DELEGATE`, `UPDATED_DELEGATE`, `DELETED_DELEGATE` |
-| `SEND_SAFE_CONFIG_UPDATES` | `sendSafeConfigUpdates` | `SAFE_CONFIG_UPDATED` |
+| `events` value in the API | Event types |
+|---|---|
+| `SEND_CONFIRMATIONS` | `NEW_CONFIRMATION` |
+| `SEND_MULTISIG_TXS` | `PENDING_MULTISIG_TRANSACTION`, `EXECUTED_MULTISIG_TRANSACTION`, `DELETED_MULTISIG_TRANSACTION` |
+| `SEND_ETHER_TRANSFERS` | `INCOMING_ETHER`, `OUTGOING_ETHER` |
+| `SEND_TOKEN_TRANSFERS` | `INCOMING_TOKEN`, `OUTGOING_TOKEN` |
+| `SEND_MODULE_TXS` | `MODULE_TRANSACTION` |
+| `SEND_MESSAGES` | `MESSAGE_CREATED`, `MESSAGE_CONFIRMATION` |
+| `SEND_SAFE_CREATIONS` | `SAFE_CREATED` |
+| `SEND_REORGS` | `REORG_DETECTED` |
+| `SEND_DELEGATES` | `NEW_DELEGATE`, `UPDATED_DELEGATE`, `DELETED_DELEGATE` |
+| `SEND_SAFE_CONFIG_UPDATES` | `SAFE_CONFIG_UPDATED` |
 
 # FAQ
 
@@ -189,11 +190,7 @@ The environment is validated at startup (`src/config/environment.ts`). The servi
 | `AMQP_URL` | Yes | — | RabbitMQ connection URL |
 | `AMQP_EXCHANGE` | No | `safe-transaction-service-events-with-topics` | RabbitMQ topic exchange the Transaction Service publishes to. The queue is bound with routing key `#` |
 | `AMQP_QUEUE` | No | `safe-events-service` | RabbitMQ queue name |
-| `ADMIN_EMAIL` | Yes | — | Admin panel login email |
-| `ADMIN_PASSWORD` | Yes | — | Admin panel login password |
-| `ADMIN_COOKIE_SECRET` | Yes | — | Secret used to sign admin session cookies |
-| `ADMIN_SESSION_SECRET` | Yes | — | Secret used to encrypt admin sessions |
-| `ADMIN_WEBHOOK_AUTH` | Yes | — | Bearer token for webhook management endpoints |
+| `ADMIN_WEBHOOK_AUTH` | Yes | — | Token for the `/webhooks` endpoints (`Authorization: Basic <token>`) |
 | `BUILD_COMMIT` | No | `""` | Commit shown in `/about`. CI passes it as a Docker build argument; local builds leave it unset |
 | `SSE_AUTH_TOKEN` | No | `""` (disabled) | Base64 token for SSE endpoint (`Authorization: Basic <token>`). Auth is disabled when empty. Outer whitespace is trimmed. A whitespace-only value or one with whitespace inside fails at startup. |
 | `NODE_ENV` | Yes | — | One of `production`, `development`, `dev` or `test`. TypeORM syncs the schema on startup only for `development`, `dev` and `test`; `production` relies on migrations |

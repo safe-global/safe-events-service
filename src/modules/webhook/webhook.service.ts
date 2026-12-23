@@ -2,7 +2,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { Webhook } from './repositories/webhook.entity';
-import { WebhookPublicDto, WebhookRequestDto } from './dtos/webhook.dto';
+import {
+  WebhookPublicDto,
+  WebhookRequestDto,
+  WebhookWithoutAuthorizationDto,
+} from './dtos/webhook.dto';
 import { plainToInstance } from 'class-transformer';
 import {
   WebhookAlreadyExists,
@@ -34,6 +38,24 @@ export class WebhookService {
     if (!this.allowNonPublicTargets && !hasPublicHost(url)) {
       throw new WebhookUrlNotPublic();
     }
+  }
+
+  /**
+   * Get every webhook, active or not, sorted by url. The list has no
+   * `authorization`, so one request cannot return the credentials of every
+   * customer endpoint.
+   * @returns webhooks without their authorization
+   */
+  async getWebhooks(): Promise<WebhookWithoutAuthorizationDto[]> {
+    const webhooks = await this.webhooksRepository.find({
+      order: { url: 'ASC' },
+    });
+    return webhooks.map((webhook) => {
+      const listedWebhook: WebhookWithoutAuthorizationDto &
+        Partial<WebhookPublicDto> = webhook.toPublicDto();
+      delete listedWebhook.authorization;
+      return listedWebhook;
+    });
   }
 
   /**
