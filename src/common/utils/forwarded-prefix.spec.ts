@@ -22,6 +22,35 @@ describe('getForwardedPrefix', () => {
     ).toBe('/my-service');
   });
 
+  it('strips many trailing slashes', () => {
+    /** Every trailing slash is removed, not only the last one. */
+    expect(
+      getForwardedPrefix(
+        makeRequest({ 'x-forwarded-prefix': '/my-service///' }),
+      ),
+    ).toBe('/my-service');
+  });
+
+  it('returns empty string when the header has only slashes', () => {
+    /** A value without any path segment is not a prefix. */
+    expect(getForwardedPrefix(makeRequest({ 'x-forwarded-prefix': '/' }))).toBe(
+      '',
+    );
+  });
+
+  it('rejects a long run of slashes in linear time', () => {
+    /**
+     * A regex that backtracks takes minutes with this input. The limit is wide
+     * so a slow CI runner does not fail the test.
+     */
+    const prefix = `/a${'/'.repeat(1_000_000)}b`;
+    const startedAt = performance.now();
+    expect(
+      getForwardedPrefix(makeRequest({ 'x-forwarded-prefix': prefix })),
+    ).toBe('');
+    expect(performance.now() - startedAt).toBeLessThan(1_000);
+  });
+
   it('returns prefix unchanged when no trailing slash', () => {
     expect(
       getForwardedPrefix(makeRequest({ 'x-forwarded-prefix': '/my-service' })),

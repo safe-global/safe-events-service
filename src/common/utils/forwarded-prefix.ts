@@ -6,10 +6,7 @@ import { Request } from 'express';
  * path prefix.
  */
 export function getForwardedPrefix(req: Request): string {
-  const value = req.headers['x-forwarded-prefix'];
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) return '';
-  const stripped = raw.replace(/\/+$/, '');
-  if (!/^(\/[\w.-]+)+$/.test(stripped)) return '';
-  return stripped;
+  const rawPrefix = req.headers['x-forwarded-prefix'];
+  if (typeof rawPrefix !== 'string') return '';
+  return /^((?:\/[\w.-]+)+)\/*$/.exec(rawPrefix)?.[1] ?? '';
 }
