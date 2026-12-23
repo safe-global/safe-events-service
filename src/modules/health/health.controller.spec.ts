@@ -16,11 +16,11 @@ import { QueueProvider } from '../../datasources/queue/queue.provider';
 import { HealthStatus } from './health.entities';
 
 describe('HealthController', () => {
+  let moduleRef: TestingModule;
   let controller: HealthController;
-  let queueProvider: QueueProvider;
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot(configModuleOptions),
         HealthModule,
@@ -28,8 +28,8 @@ describe('HealthController', () => {
       ],
     }).compile();
 
-    controller = module.get<HealthController>(HealthController);
-    queueProvider = module.get<QueueProvider>(QueueProvider);
+    controller = moduleRef.get<HealthController>(HealthController);
+    const queueProvider = moduleRef.get<QueueProvider>(QueueProvider);
 
     // Wait for queue provider connection to be established, as it could take a little
     const { channel } = await queueProvider.getConnection();
@@ -37,7 +37,7 @@ describe('HealthController', () => {
   });
 
   afterEach(async () => {
-    await queueProvider.disconnect();
+    await moduleRef.close();
   });
 
   it('readiness check should be ok', async () => {
