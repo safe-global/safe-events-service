@@ -46,7 +46,6 @@ updates:
           - "typescript"
           - "ts-jest"
           - "ts-node"
-          - "ts-loader"
           - "tsconfig-paths"
           - "@types/*"
         update-types:
